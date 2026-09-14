@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+SQLAlchemy
+psycopg[binary]
+alembic
+redis
+websockets
+scikit-learn
+joblib
+pytest
+httpx
+ruff

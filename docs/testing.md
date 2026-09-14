@@ -1,0 +1,28 @@
+# Verification record
+
+Checks performed on September 13, 2026 (America/New_York).
+
+| Check | Observed result |
+|---|---|
+| Frontend Vitest | 7 tests passed: simulator start/pause/reset, filters, review/reopen, search/clear, analytics, model disclosure, distribution calculations |
+| Production frontend | TypeScript compilation and Vite build passed with `VITE_BASE_PATH=/PulseWatch/` |
+| Backend inside Docker | 18 tests passed: model reproducibility, validation, persistence, duplicate handling, outbox retry, API filtering and review behavior |
+| Python lint | Ruff configured checks passed |
+| Full Compose startup | PostgreSQL, Redis, initialization, API readiness, and frontend started successfully |
+| End-to-end local pipeline | `scripts/integration.py` passed against the rebuilt Compose stack |
+| Browser layout | Desktop 1440 × 900 and mobile 390 × 844 inspected; mobile document width matched viewport width |
+
+The integration check exercised PostgreSQL ingestion, Isolation Forest scoring, Redis Streams
+and WebSocket delivery through Nginx, idempotent retry, review persistence and notifications,
+reconnect snapshot recovery, heartbeat, and OpenAPI availability. It leaves marked synthetic
+integration events in the local database.
+
+The backend test run emitted two dependency deprecation warnings (Starlette/httpx and AnyIO's
+BlockingPortal alias). These did not fail the tests. They are maintenance work, not measured
+security findings.
+
+The synthetic model evaluation is recorded separately in [model-report.json](model-report.json).
+No real-world accuracy, load capacity, security audit, uptime, or real-user result has been tested.
+Browser visual checks are not a comprehensive accessibility or cross-browser audit.
+
+Public deployment verification will be recorded after GitHub Actions completes.

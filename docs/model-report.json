@@ -1,0 +1,31 @@
+{
+  "version": "iforest-synthetic-v1",
+  "threshold": 0.579416729151896,
+  "high_threshold": 0.6108804267087377,
+  "features": [
+    "activity_count",
+    "failure_ratio",
+    "latency_ms",
+    "amount_units"
+  ],
+  "evaluation": {
+    "label": "Synthetic holdout evaluation \u2014 not real-world detection performance",
+    "training_events": 3000,
+    "calibration_events": 1000,
+    "evaluation_events": 900,
+    "seeds": [
+      41,
+      42,
+      43
+    ],
+    "true_positives": 100,
+    "false_positives": 19,
+    "false_negatives": 0,
+    "true_negatives": 781,
+    "precision": 0.8403361344537815,
+    "recall": 1.0,
+    "false_positive_rate": 0.02375,
+    "sklearn_version": "1.9.1"
+  },
+  "training_sha256": "68057bbb80a3fff311276e54563f4dcc4c50f0747fa6a5743264406902452b84"
+}
