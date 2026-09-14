@@ -7,8 +7,8 @@ Explore simulated logins, transactions, API requests, and system checks; inspect
 and mark alerts reviewed. All data is generated. No real accounts, money, IP addresses, or
 sensitive records are used.
 
-**Planned public demo:** [surya0901.github.io/PulseWatch](https://surya0901.github.io/PulseWatch/).
-Publication is being verified. See the testing record for completed checks.
+**Live public demo:** [surya0901.github.io/PulseWatch](https://surya0901.github.io/PulseWatch/).
+Published through GitHub Pages. See the [testing record](docs/testing.md) for completed checks.
 
 ## Two modes, one interface
 
@@ -175,7 +175,7 @@ docker compose exec api python -m pytest -q -p no:cacheprovider
 
 The integration script creates a clearly marked simulated event and leaves it in the local
 history as evidence of the test. See [testing record](docs/testing.md) for checks actually run.
-No public deployment or GitHub Actions success is claimed before it occurs.
+The first Pages build and deployment completed successfully; public HTML, assets, and demo data were verified.
 
 ## GitHub Pages deployment
 

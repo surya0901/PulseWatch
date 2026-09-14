@@ -25,4 +25,12 @@ The synthetic model evaluation is recorded separately in [model-report.json](mod
 No real-world accuracy, load capacity, security audit, uptime, or real-user result has been tested.
 Browser visual checks are not a comprehensive accessibility or cross-browser audit.
 
-Public deployment verification will be recorded after GitHub Actions completes.
+## Public deployment
+
+[GitHub Actions run 34798567559](https://github.com/surya0901/PulseWatch/actions/runs/34798567559)
+completed successfully for commit `418a7fb`. The deployed page, JavaScript, stylesheet, favicon,
+and sample JSON returned HTTP 200 without authentication at
+[the GitHub Pages demo](https://surya0901.github.io/PulseWatch/). The published fixture contains
+360 events, all marked simulated. The live interface loaded with its demo label and controls.
+Start, pause, and reset were also exercised on the published demo; the sequence advanced from
+60 to 77 events while running and reset to its starting sample.
