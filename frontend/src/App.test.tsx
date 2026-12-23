@@ -1,84 +1,69 @@
-import {
-  render,
-  screen,
-  fireEvent,
-  waitFor,
-  act,
-  within,
-} from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
 import fixture from "../public/data/demo.json";
+import { markReviewed } from "./data";
 vi.mock("./data", () => ({
   local: false,
   loadData: vi.fn(async () => structuredClone(fixture)),
   markReviewed: vi.fn(async () => {}),
   subscribe: vi.fn(),
 }));
+
+// jsdom has no matchMedia, which the app reads as "keep still": it opens on 60 events, paused.
+beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());
-it("clearly labels demo data and starts paused", async () => {
+
+const headline = () => screen.getByRole("heading", { level: 1 }).textContent;
+const open = async () => {
   render(<App />);
-  expect(await screen.findByText("Demo data")).toBeInTheDocument();
-  expect(
-    await screen.findByRole("button", { name: /Start simulation/ }),
-  ).toBeInTheDocument();
-  expect(screen.getByText("Simulator paused")).toBeInTheDocument();
-});
-it("filters events and supports reviewing an alert", async () => {
-  render(<App />);
-  await screen.findByRole("button", { name: /Start simulation/ });
-  fireEvent.change(screen.getByLabelText("Event type"), {
-    target: { value: "login" },
-  });
-  await waitFor(() => {
-    const rows = document.querySelectorAll(".event-row");
-    expect(rows.length).toBeGreaterThan(0);
-    rows.forEach((row) =>
-      expect(
-        within(row as HTMLElement).getAllByText("Login")[0],
-      ).toBeInTheDocument(),
-    );
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Acknowledge alert" }));
-  await screen.findByRole("button", { name: "Reopen alert" });
-});
-it("advances only when running and reset restores initial events", async () => {
-  render(<App />);
-  await screen.findByRole("button", { name: /Start simulation/ });
-  vi.useFakeTimers();
-  fireEvent.click(screen.getByRole("button", { name: /Start simulation/ }));
-  act(() => vi.advanceTimersByTime(3000));
-  expect(screen.getByText("Sample sequence · 62 / 360")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /Pause/ }));
-  act(() => vi.advanceTimersByTime(3000));
-  expect(screen.getByText("Sample sequence · 62 / 360")).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Reset simulation" }));
-  expect(screen.getByText("Sample sequence · 60 / 360")).toBeInTheDocument();
-});
-it("shows calculated analytics and honest model limitations", async () => {
-  render(<App />);
-  await screen.findByRole("button", { name: /Start simulation/ });
-  fireEvent.click(screen.getByRole("button", { name: /Analytics/ }));
-  expect(
-    screen.getByText("All 60 observed events. No filters applied."),
-  ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /The model/ }));
-  expect(screen.getByText("Synthetic holdout")).toBeInTheDocument();
+  await screen.findByRole("heading", { level: 1 });
+};
+const list = () => screen.getByRole("region", { name: "Circled events" });
+
+it("opens on the first 60 events and says how many look off", async () => {
+  await open();
+  expect(headline()).toBe("60 events so far. 7 look off.");
+  expect(within(list()).getAllByRole("listitem")).toHaveLength(7);
+  expect(screen.getByText(/Everything here is simulated/)).toBeInTheDocument();
 });
 
-it("searches synthetic sources and clears the query", async () => {
-  render(<App />);
-  await screen.findByRole("button", { name: /Start simulation/ });
-  fireEvent.change(screen.getByLabelText("Search events"), {
-    target: { value: "sim-auth" },
-  });
-  const rows = document.querySelectorAll(".event-row");
-  expect(rows.length).toBeGreaterThan(0);
-  rows.forEach((row) =>
-    expect(
-      within(row as HTMLElement).getByText("sim-auth"),
-    ).toBeInTheDocument(),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-  expect(screen.getByLabelText("Search events")).toHaveValue("");
+it("moves only while playing, and starts over", async () => {
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "Play" }));
+  act(() => void vi.advanceTimersByTime(4000));
+  const count = Number(headline()!.split(" ")[0]);
+  expect(count).toBeGreaterThan(61);
+  expect(count).toBeLessThan(75);
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  act(() => void vi.advanceTimersByTime(3000));
+  expect(Number(headline()!.split(" ")[0])).toBe(count);
+  fireEvent.click(screen.getByRole("button", { name: "Start over" }));
+  expect(headline()).toMatch(/^60 events/);
+});
+
+it("explains the event that was picked and lets it be checked", async () => {
+  await open();
+  fireEvent.click(within(list()).getAllByRole("button")[6]);
+  const reading = screen.getByRole("region", { name: "Selected event" });
+  expect(within(reading).getByText("This API request took 2,800 ms. Normally it is under 266 ms.")).toBeInTheDocument();
+  await act(async () => void fireEvent.click(within(reading).getByRole("button", { name: "Mark as checked" })));
+  expect(markReviewed).toHaveBeenCalled();
+  expect(within(reading).getByRole("button", { name: /Undo/ })).toBeInTheDocument();
+  expect(within(list()).getByText("6 to check")).toBeInTheDocument();
+});
+
+it("shows one line at a time", async () => {
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "Payments" }));
+  const rows = within(list()).getAllByRole("listitem");
+  expect(rows).toHaveLength(2);
+  rows.forEach((row) => expect(row).toHaveTextContent("Sample transfer"));
+  fireEvent.click(screen.getByRole("button", { name: "Payments" }));
+  expect(within(list()).getAllByRole("listitem")).toHaveLength(7);
+});
+
+it("reports the test results, false alarms included", async () => {
+  await open();
+  expect(screen.getByText(/caught all 100 and wrongly circled 19/)).toBeInTheDocument();
 });

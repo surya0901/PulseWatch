@@ -1,14 +1,14 @@
 # PulseWatch
 
-**Understand unusual activity before it becomes a problem.**
+**[Live demo](https://surya0901.github.io/PulseWatch/)**
 
-A calm event-monitoring portfolio project with a browser demo and a full local Python system.
-Explore simulated logins, transactions, API requests, and system checks; inspect unusual signals;
-and mark alerts reviewed. All data is generated. No real accounts, money, IP addresses, or
-sensitive records are used.
+A pulse monitor for a system instead of a person. Logins, payments, API calls and system checks
+each get a line on the strip, every event is one heartbeat, and a model scores how strange each
+one is. The strange ones get circled.
 
-**Live public demo:** [surya0901.github.io/PulseWatch](https://surya0901.github.io/PulseWatch/).
-Published through GitHub Pages. See the [testing record](docs/testing.md) for completed checks.
+![Four lines on graph paper, with the odd beats circled in blue pen](docs/strip.png)
+
+All of the data is generated. There are no real accounts, payments, IP addresses or people in it.
 
 ## Two modes, one interface
 
@@ -35,9 +35,9 @@ npm ci
 npm run dev -- --port 5174
 ```
 
-Open http://127.0.0.1:5174. Start or pause the sequence, filter the timeline, choose an alert,
-read its signals and context, and mark it reviewed. Reset restores the original sample state.
-Filters use the newest observed event as the clock, not the current wall time.
+Open http://127.0.0.1:5174. It draws the first 60 events quickly and then carries on at about 34
+seconds of recording per second. With reduced motion turned on it opens on 60 events and waits for
+Play. Press the name of a line to see that line alone.
 
 ```sh
 npm test
@@ -82,16 +82,21 @@ docker compose down
 This stops containers and preserves named volumes. Removing volumes deletes the local sample
 history, model artifacts, and generated database credential; do that only when you intend to reset.
 
-## Product views
+## Reading the strip
 
-- **Overview:** observed counts and a short list of unreviewed sample alerts.
-- **Activity:** start/pause/reset in browser mode; event type, severity, and relative-time filters.
-- **Alerts:** flagged events, severity, timestamps, explanations, and review status.
-- **Event details:** anomaly score, threshold, numeric signals, and earlier same-actor events
-  within the loaded window. Explanations describe unusual signals, not causality or intent.
-- **Analytics:** counts and score distribution calculated from the current session or latest
-  500 local events. Filtered timeline counts are labeled separately.
-- **The model:** plain-language method, measured synthetic evaluation, and limitations.
+- **The beat.** One large square is a minute. The height of a beat is the event's anomaly score,
+  drawn to scale. The square step at the start of each line shows how tall a beat has to be to get
+  circled, the same way the step on a hospital ECG shows how tall one millivolt is.
+- **The circle.** Beats over the threshold are circled, with the number that stands out written next
+  to them. The words come from comparing each signal with the 99th percentile for that event type.
+  A test checks that this agrees with the reasons the Python backend recorded.
+- **The reading.** Pick any beat, circled or not, to see it in plain words along with where normal
+  events land. Circled ones can be marked as checked.
+- **How it picks them.** The page cuts this recording's own events apart at random until one is
+  alone, once for the circled event and once for an ordinary one. It is a real isolation tree on two
+  signals (`frontend/src/isolate.ts`), so the counts on screen are measured, not scripted.
+
+![Random cuts leave the odd event alone after one, and an ordinary one after many](docs/cuts.png)
 
 ## Architecture
 
@@ -114,7 +119,7 @@ A separate static build replays the exported sample JSON without any of those se
 Read [architecture](docs/architecture.md) and [model documentation](docs/model.md).
 
 ```text
-frontend/          React, TypeScript, Vite, Tailwind; demo and API modes
+frontend/          React, TypeScript, Vite; demo and API modes
 backend/app/       FastAPI, model, synthetic generator, outbox publisher, producer
 backend/alembic/   Versioned database migrations
 backend/tests/     Model, validation, persistence, and delivery tests
@@ -182,12 +187,6 @@ The first Pages build and deployment completed successfully; public HTML, assets
 The repository uses **Settings → Pages → Source → GitHub Actions**. Push changes to `main`.
 The workflow runs frontend tests, builds with `/PulseWatch/`, uploads only `frontend/dist`,
 and deploys through GitHub Pages. Pull requests run tests/builds but do not publish.
-
-## Screenshots
-
-- Placeholder: desktop overview and event detail.
-- Placeholder: mobile timeline and filters.
-- Placeholder: score distribution and model explanation.
 
 ## Limitations and future improvements
 

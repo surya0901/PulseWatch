@@ -3,15 +3,19 @@
 ## Public browser demo
 
 The Vite static build fetches `BASE_URL + data/demo.json`. This contains a model report and
-360 scored, clearly synthetic events. A timer reveals one new event every 1.5 seconds after
-Start. Pause halts the timer; Reset restores 60 initial events and clears reviews. Refresh also
-clears state. There is no browser persistence, telemetry SDK, service account, or secret.
-GitHub hosting request logs are outside the frontend's control.
+360 scored, clearly synthetic events. `useRecording.ts` keeps one clock, the moment the pen has
+reached, and moves it every frame: quickly over the first 60 events, then at about 34 seconds of
+recording per second. An event counts as seen once the pen has passed it. Pause stops the clock;
+Start over rewinds it and clears reviews, and so does a refresh. There is no browser persistence,
+telemetry SDK, service account, or secret. GitHub hosting request logs are outside the frontend's
+control.
 
-The same React views operate on the current event list. Filters intersect type, severity, and
-relative event time. Analytics use all observed events, not the filtered view. Event context is
-limited to earlier events for the same simulated actor in that loaded list. This window limitation
-is visible when no prior events are available.
+The four traces are drawn once as SVG paths for the whole recording. While it plays, only a clip
+rectangle, the pen and the scroll position change, and they bypass React, so a frame costs the same
+at event 10 and at event 350. The clock lives in a ref for the same reason. React renders only when
+an event is passed, picked or checked.
+
+Against the local system the same clock follows the newest event the server has sent.
 
 ## Full local flow
 

@@ -37,50 +37,23 @@ export type Model = {
   };
 };
 export type Dataset = { events: Event[]; model: Model };
-export const kindLabels: Record<Kind, string> = {
-  login: "Login",
-  transaction: "Transaction",
-  api: "API",
-  system: "System",
-};
-export const severityLabel = (s: Severity) =>
-  s === "normal" ? "Within baseline" : s === "medium" ? "Medium" : "High";
-export function filterEvents(
-  events: Event[],
-  kind: string,
-  severity: string,
-  minutes: number,
-  alerts = false,
-) {
-  const latest = Math.max(...events.map((e) => Date.parse(e.timestamp)), 0);
-  return events
-    .filter(
-      (e) =>
-        (kind === "all" || e.type === kind) &&
-        (severity === "all" || e.severity === severity) &&
-        (!minutes || Date.parse(e.timestamp) >= latest - minutes * 60000) &&
-        (!alerts || e.severity !== "normal"),
-    )
-    .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
-}
-export function metrics(events: Event[]) {
-  return {
-    observed: events.length,
-    flagged: events.filter((e) => e.severity !== "normal").length,
-    reviewed: events.filter((e) => e.severity !== "normal" && e.reviewed)
-      .length,
-    bins: Array.from(
-      { length: 10 },
-      (_, i) =>
-        events.filter((e) => Math.min(9, Math.floor(e.score * 10)) === i)
-          .length,
-    ),
-  };
-}
-export const time = (s: string) =>
-  new Date(s).toLocaleTimeString([], {
+
+/** The four lines on the strip, top to bottom. */
+export const LINES: { kind: Kind; name: string }[] = [
+  { kind: "login", name: "Logins" },
+  { kind: "transaction", name: "Payments" },
+  { kind: "api", name: "API" },
+  { kind: "system", name: "System" },
+];
+
+export const flagged = (e: Event) => e.severity !== "normal";
+
+export const at = (e: Event) => Date.parse(e.timestamp);
+
+export const clock = (ms: number, seconds = false) =>
+  new Date(ms).toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
+    second: seconds ? "2-digit" : undefined,
     hour12: false,
   });

@@ -1,5 +1,18 @@
 # Verification record
 
+## Interface rewrite, December 23, 2026
+
+| Check | Observed result |
+|---|---|
+| Frontend Vitest | 17 tests passed: playback, picking and checking an event, single line view, wording against the backend's recorded reasons, beat heights against scores, isolation cuts |
+| Production frontend | TypeScript compilation and Vite build passed with `VITE_BASE_PATH=/PulseWatch/` |
+| Live mode in the browser | 15 events streamed over a stand-in WebSocket appeared on the strip, and a check sent the expected `PUT` |
+| Browser layout | Desktop 1440 × 900 and mobile 390 × 844 inspected, no sideways overflow |
+
+The backend was not changed. The Docker stack was not run again for this rewrite.
+
+## First version
+
 Checks performed on September 13, 2026 (America/New_York).
 
 | Check | Observed result |
